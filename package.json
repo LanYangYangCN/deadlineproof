@@ -1,6 +1,6 @@
 {
   "name": "deadlineproof",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "重试/超时预算证明器：在最坏调度下算出最坏延迟与放大倍数，证明请求能否在截止时间内完成",
   "type": "module",
   "license": "MIT",

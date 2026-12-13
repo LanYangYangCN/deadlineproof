@@ -6,7 +6,7 @@
 
 ```bash
 $ node bin/deadlineproof.mjs check examples/fixtures/three-tier-naive.json
-deadlineproof 0.1.0
+deadlineproof 0.1.1
 输入    examples/fixtures/three-tier-naive.json
 入口    gateway    截止 2000ms
 
@@ -210,7 +210,7 @@ $ node bin/deadlineproof.mjs check examples/fixtures/three-tier-naive.json
 
 ```bash
 $ node bin/deadlineproof.mjs bound examples/fixtures/three-tier-naive.json
-deadlineproof 0.1.0 — 预算明细
+deadlineproof 0.1.1 — 预算明细
 输入    examples/fixtures/three-tier-naive.json
 入口    gateway    截止 2000ms
 
@@ -225,7 +225,7 @@ deadlineproof 0.1.0 — 预算明细
 
 ```bash
 $ node bin/deadlineproof.mjs simulate examples/fixtures/three-tier-naive.json
-deadlineproof 0.1.0 — 事件模拟（最坏调度）
+deadlineproof 0.1.1 — 事件模拟（最坏调度）
 输入    examples/fixtures/three-tier-naive.json
 
 观测延迟    2550ms    公式 2550ms    一致
@@ -351,7 +351,7 @@ gateway --2 次--> billing --3 次--> ledger
 
 ```bash
 $ node bin/deadlineproof.mjs check examples/fixtures/shared-downstream.json
-deadlineproof 0.1.0
+deadlineproof 0.1.1
 输入    examples/fixtures/shared-downstream.json
 入口    gateway    截止 2000ms
 

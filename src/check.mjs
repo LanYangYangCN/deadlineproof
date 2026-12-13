@@ -8,7 +8,7 @@ import { evaluate } from './rules.mjs';
 import { judge, VERDICTS, VERDICT_LABELS } from './verdict.mjs';
 import { simulate } from './simulate.mjs';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 export class ConfigError extends Error {
   constructor(errors) {
