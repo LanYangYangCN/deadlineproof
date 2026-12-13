@@ -123,9 +123,14 @@ export function evaluate(bound, opts = {}) {
   }
 
   if (bound.maxAmplification >= threshold) {
+    // 共享下游时总数由多条路径累加而成。只报一个数字、只挂一条路径，
+    // 会让人误以为「括号里这条路径打出了全部请求」—— 那是误导，不是简化。
+    const via = bound.amplificationPathCount > 1
+      ? `（${bound.amplificationPathCount} 条调用路径累计，最坏单路径 ${bound.maxPathAmplification}×；阈值 ${threshold}）`
+      : `（阈值 ${threshold}）`;
     findings.push(finding(
       'DL004',
-      `单个用户请求在 ${bound.leafId} 上放大成 ${bound.maxAmplification} 次（阈值 ${threshold}）`,
+      `单个用户请求在 ${bound.leafId} 上放大成 ${bound.maxAmplification} 次${via}`,
       { path: bound.amplificationPath },
     ));
   }

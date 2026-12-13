@@ -1,5 +1,7 @@
 // 输出层：文本与 JSON 两种形态。文本给人看，JSON 给 CI 看，字段名保持稳定。
 
+import { PATH_COUNT_CAP } from './bound.mjs';
+
 const pad = (s, n) => {
   // 中文字符占两列，按显示宽度补齐（否则「结论」和「输入」永远对不齐）。
   // 下限是 1 而不是 0：内容比列宽时也要留一个空格，否则两列会粘成 `gatewaydeadline`。
@@ -35,7 +37,15 @@ export function renderText(report) {
     const h = b.headroomMs;
     lines.push(`  ${pad('SLO 余量', 16)}${h >= 0 ? `+${h}` : h}ms`);
   }
-  lines.push(`  ${pad('最大放大', 16)}${b.maxAmplification}×（${arrow(b.amplificationPath)}）`);
+  // 共享下游时，总数是多条路径累加出来的。必须把「总数」和「最坏单路径」分开写，
+  // 否则读者会以为括号里那条路径打出了全部请求 —— 那是误导，不是简化。
+  const pathText = b.amplificationPathCount >= PATH_COUNT_CAP
+    ? `≥ ${PATH_COUNT_CAP} 条路径累计`
+    : `${b.amplificationPathCount} 条路径累计`;
+  const ampText = b.amplificationPathCount > 1
+    ? `${b.maxAmplification}×（${pathText}；最坏单路径 ${b.maxPathAmplification}×：${arrow(b.amplificationPath)}）`
+    : `${b.maxAmplification}×（${arrow(b.amplificationPath)}）`;
+  lines.push(`  ${pad('最大放大', 16)}${ampText}`);
   if (report.deadlineMs !== null) lines.push(`  ${pad('白做尝试', 16)}${b.wastedAttempts} 次`);
 
   if (report.latencyWitness.length > 0) {

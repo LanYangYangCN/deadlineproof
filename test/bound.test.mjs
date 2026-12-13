@@ -199,3 +199,56 @@ test('bound: headroomMs 为负表示超预算', () => {
   const b = boundOf(chain('a', [{ to: 'b', timeoutMs: 600 }], { deadlineMs: 500 }));
   assert.equal(b.headroomMs, -100);
 });
+
+// ---- 共享下游（DAG）的回归网 ----
+// 本项目栽过的坑：放大倍数曾只算「最坏单路径乘积」。树拓扑下唯一路径，
+// max == sum，所以 144 个用例与全部夹具全绿；一遇到共享下游就变成漏报
+// （阈值取 8 时，真实 10 次该报 DL004，公式却只报 6 次 → 结论 within-budget）。
+
+test('bound: 共享下游的放大倍数是所有路径之和，不是最坏单路径', () => {
+  // gateway 并行调 orders(2 次) 与 billing(2 次)，两者都调 ledger
+  //（orders 调 2 次、billing 调 3 次）。
+  // 叶子 ledger 真实收到 2×2 + 2×3 = 10 次请求；只看最坏单路径只能得到 6 次。
+  const raw = {
+    entry: 'gateway',
+    deadlineMs: 5000,
+    nodes: {
+      gateway: {
+        fanout: 'parallel',
+        calls: [
+          { to: 'orders', timeoutMs: 300, retry: { attempts: 2 } },
+          { to: 'billing', timeoutMs: 300, retry: { attempts: 2 } },
+        ],
+      },
+      orders: { calls: [{ to: 'ledger', timeoutMs: 200, retry: { attempts: 2 } }] },
+      billing: { calls: [{ to: 'ledger', timeoutMs: 200, retry: { attempts: 3 } }] },
+      ledger: { calls: [] },
+    },
+  };
+  const b = boundOf(raw);
+  assert.equal(b.maxAmplification, 10, '总数必须是全路径之和');
+  assert.equal(b.maxPathAmplification, 6, '最坏单路径要单独给出，不能再冒充总数');
+  assert.deepEqual(b.amplificationPath, ['gateway', 'billing', 'ledger']);
+  assert.equal(b.amplificationPathCount, 2);
+  assert.equal(b.leafId, 'ledger');
+});
+
+test('bound: 树拓扑下总放大与最坏单路径相等（所以旧缺陷被树用例完全掩盖）', () => {
+  const b = boundOf(chain('a', [
+    { to: 'b', timeoutMs: 100, attempts: 3 },
+    { to: 'c', timeoutMs: 100, attempts: 2 },
+  ], { deadlineMs: 5000 }));
+  assert.equal(b.maxAmplification, 6);
+  assert.equal(b.maxPathAmplification, 6);
+  assert.equal(b.amplificationPathCount, 1);
+});
+
+test('bound: 所有叶子都只被打 1 次时 leafId 仍是真的叶子（不是入口）', () => {
+  const b = boundOf({
+    entry: 'a',
+    deadlineMs: 500,
+    nodes: { a: { calls: [{ to: 'b', timeoutMs: 100 }] }, b: { calls: [] } },
+  });
+  assert.equal(b.leafId, 'b');
+  assert.equal(b.maxAmplification, 1);
+});

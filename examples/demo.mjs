@@ -19,6 +19,10 @@ const EXPECT = {
   'parallel-fanout.json': { verdict: 'within-budget', exitCode: 0, latency: 800, amp: 2, rules: [] },
   'wasted-retries.json': { verdict: 'over-budget', exitCode: 1, latency: 1050, amp: 3, rules: ['DL009'] },
   'unbounded-hop.json': { verdict: 'unprovable', exitCode: 3, latency: null, amp: 1, rules: ['DL001'] },
+  // 共享下游：两条路径各自打到 ledger，总数 = 2×2 + 2×3 = 10，最坏单路径只有 6。
+  // 旧公式只报 6（< 阈值 8）→ 漏报重试风暴，结论会是 within-budget；
+  // 正确的总数 10 该报 DL004 → at-risk。这条夹具就是那个缺陷的回归网。
+  'shared-downstream.json': { verdict: 'at-risk', exitCode: 0, latency: 650, amp: 10, rules: ['DL004'] },
 };
 
 // 补齐到 n 列；即使内容已经超过 n 也至少留 1 个空格，否则两列会粘在一起
@@ -50,5 +54,7 @@ if (unknown.length > 0) {
   bad += 1;
 }
 
-process.stdout.write(bad === 0 ? '\ndemo: 8 个夹具的结论全部符合手算预期\n' : `\ndemo: ${bad} 处不符合预期\n`);
+// 夹具数从 EXPECT 里数，不写死 —— 写死的话加夹具忘了改这行，输出会骗人。
+const total = Object.keys(EXPECT).length;
+process.stdout.write(bad === 0 ? `\ndemo: ${total} 个夹具的结论全部符合手算预期\n` : `\ndemo: ${bad} 处不符合预期\n`);
 if (bad > 0) process.exitCode = 1;

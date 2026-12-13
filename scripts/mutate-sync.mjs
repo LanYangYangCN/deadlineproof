@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 变异测试：往源码里注入 12 个真实可能的 bug，看测试套件能不能抓住。
+ * 变异测试：往源码里注入 18 个真实可能的 bug，看测试套件能不能抓住。
  *
  * 为什么必须做：测试全绿有两种可能 —— 代码对，或者测试根本没覆盖。
  * 把代码改坏而测试仍然全绿，说明那片区域是「假绿灯」。
@@ -28,6 +28,24 @@ const MUTATIONS = [
     file: 'src/bound.mjs',
     find: 'return satAdd(satMul(call.attempts, per), backoffSum(call.attempts, call.backoffMs, call.backoffMaxMs));',
     replace: 'return satMul(call.attempts, per);',
+  },
+  {
+    label: '共享下游的放大倍数改回「取最坏单路径」（本项目真踩过的 bug）',
+    file: 'src/bound.mjs',
+    find: 'total.set(call.to, satAdd(total.get(call.to) || 0, add));',
+    replace: 'total.set(call.to, Math.max(total.get(call.to) || 0, add));',
+  },
+  {
+    label: '叶子选取改用最坏单路径而不是总放大（共享下游时漏报）',
+    file: 'src/bound.mjs',
+    find: '  for (const [id, v] of total.entries()) {\n    if (nodes[id].calls.length !== 0) continue;',
+    replace: '  for (const [id, v] of amp.entries()) {\n    if (nodes[id].calls.length !== 0) continue;',
+  },
+  {
+    label: '路径条数恒为 1（报告说「1 条路径累计」，把共享下游说没了）',
+    file: 'src/bound.mjs',
+    find: 'pathCount.set(call.to, Math.min(PATH_COUNT_CAP, (pathCount.get(call.to) || 0) + fromPaths));',
+    replace: 'pathCount.set(call.to, 1);',
   },
   {
     label: '退避按 3 倍增长（应为 2 倍）',

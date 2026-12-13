@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runCheck, runBound, ConfigError, VERSION } from '../src/check.mjs';
+import { runCheck, runBound, runSimulate, ConfigError, VERSION } from '../src/check.mjs';
 import { VERDICTS, EXIT } from '../src/verdict.mjs';
 import { chain } from './helpers.mjs';
 
@@ -122,4 +122,29 @@ test('check: 结论标签是中文且覆盖全部枚举', () => {
   assert.ok(seen.has(VERDICTS.AT_RISK));
   assert.ok(seen.has(VERDICTS.WITHIN_BUDGET));
   assert.ok(seen.has(VERDICTS.UNPROVABLE));
+});
+
+// ---- 共享下游（DAG）的回归网 ----
+// 旧公式只算「最坏单路径乘积」：同一个夹具下 check 判 within-budget（漏报，
+// 真实 10 次超过阈值 8 的重试风暴被吞掉），simulate 却报「不一致」退出 3
+//（对合法拓扑的假警报）。两个错误同时发生，指向同一个根因。
+
+test('check: 共享下游的重试放大按全路径之和判定（旧公式会漏报成 within-budget）', () => {
+  const r = runCheck(fixture('shared-downstream.json'), {});
+  assert.equal(r.budget.maxAmplification, 10);
+  assert.equal(r.budget.maxPathAmplification, 6);
+  assert.equal(r.budget.amplificationPathCount, 2);
+  assert.equal(r.budget.leafId, 'ledger');
+  assert.equal(r.verdict, VERDICTS.AT_RISK);
+  const dl004 = r.findings.find((f) => f.id === 'DL004');
+  assert.ok(dl004, '必须报 DL004');
+  assert.match(dl004.detail, /放大成 10 次/);
+  assert.match(dl004.detail, /2 条调用路径累计/);
+});
+
+test('check: 共享下游拓扑上公式与模拟一致（不再对合法拓扑退 3）', () => {
+  const r = runSimulate(fixture('shared-downstream.json'), {});
+  assert.equal(r.simulation.ok, true);
+  assert.equal(r.simulation.leafAttempts, 10);
+  assert.equal(r.attainsBound, true);
 });
