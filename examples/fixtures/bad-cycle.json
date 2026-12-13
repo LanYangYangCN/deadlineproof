@@ -1,0 +1,8 @@
+{
+  "entry": "a",
+  "deadlineMs": 1000,
+  "nodes": {
+    "a": { "calls": [ { "to": "b", "timeoutMs": 100 } ] },
+    "b": { "calls": [ { "to": "a", "timeoutMs": 100 } ] }
+  }
+}

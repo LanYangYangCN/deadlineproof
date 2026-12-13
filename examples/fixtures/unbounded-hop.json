@@ -1,0 +1,11 @@
+{
+  "name": "某条链路没有超时",
+  "entry": "gateway",
+  "deadlineMs": 2000,
+  "nodes": {
+    "gateway": {
+      "calls": [ { "to": "legacy", "idempotent": true } ]
+    },
+    "legacy": { "calls": [] }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "三层 gRPC 调用，截止时间逐跳传播",
+  "entry": "gateway",
+  "deadlineMs": 2000,
+  "nodes": {
+    "gateway": {
+      "calls": [
+        {
+          "to": "orders",
+          "timeoutMs": 300,
+          "propagatesDeadline": true,
+          "idempotent": true,
+          "retry": { "attempts": 3, "backoffMs": 50, "backoffMaxMs": 400, "jitter": true, "retryOn": ["timeout", "5xx"] }
+        }
+      ]
+    },
+    "orders": {
+      "calls": [
+        {
+          "to": "inventory",
+          "timeoutMs": 200,
+          "propagatesDeadline": true,
+          "idempotent": true,
+          "retry": { "attempts": 3, "backoffMs": 30, "backoffMaxMs": 200, "jitter": true, "retryOn": ["timeout", "5xx"] }
+        }
+      ]
+    },
+    "inventory": { "calls": [] }
+  }
+}

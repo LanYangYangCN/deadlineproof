@@ -1,0 +1,29 @@
+{
+  "name": "5 次重试 + 固定退避 + 无抖动",
+  "entry": "gateway",
+  "deadlineMs": 10000,
+  "nodes": {
+    "gateway": {
+      "calls": [
+        {
+          "to": "search",
+          "timeoutMs": 200,
+          "idempotent": true,
+          "retry": {
+            "attempts": 4,
+            "backoffMs": 100,
+            "backoffMaxMs": 1000,
+            "jitter": false,
+            "retryOn": [
+              "timeout",
+              "5xx"
+            ]
+          }
+        }
+      ]
+    },
+    "search": {
+      "calls": []
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "单跳 + AWS SDK 风格重试（3 次尝试，全抖动）",
+  "entry": "api",
+  "deadlineMs": 3000,
+  "nodes": {
+    "api": {
+      "calls": [
+        {
+          "to": "s3",
+          "timeoutMs": 1000,
+          "method": "GET",
+          "retry": { "attempts": 3, "backoffMs": 100, "backoffMaxMs": 20000, "jitter": true, "retryOn": ["timeout", "5xx"] }
+        }
+      ]
+    },
+    "s3": { "calls": [] }
+  }
+}

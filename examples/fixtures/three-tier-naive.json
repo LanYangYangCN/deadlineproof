@@ -1,0 +1,32 @@
+{
+  "name": "三层 HTTP 调用，超时不传播",
+  "entry": "gateway",
+  "deadlineMs": 2000,
+  "nodes": {
+    "gateway": {
+      "fanout": "sequential",
+      "calls": [
+        {
+          "to": "orders",
+          "timeoutMs": 800,
+          "propagatesDeadline": false,
+          "idempotent": true,
+          "retry": { "attempts": 3, "backoffMs": 50, "backoffMaxMs": 400, "jitter": false, "retryOn": ["timeout", "5xx"] }
+        }
+      ]
+    },
+    "orders": {
+      "fanout": "sequential",
+      "calls": [
+        {
+          "to": "inventory",
+          "timeoutMs": 600,
+          "propagatesDeadline": false,
+          "idempotent": true,
+          "retry": { "attempts": 2, "backoffMs": 100, "backoffMaxMs": 400, "jitter": false, "retryOn": ["timeout", "5xx"] }
+        }
+      ]
+    },
+    "inventory": { "calls": [] }
+  }
+}

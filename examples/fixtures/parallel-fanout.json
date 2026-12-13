@@ -1,0 +1,16 @@
+{
+  "name": "并行扇出：取最慢的一支",
+  "entry": "gateway",
+  "deadlineMs": 1200,
+  "nodes": {
+    "gateway": {
+      "fanout": "parallel",
+      "calls": [
+        { "to": "auth", "timeoutMs": 300, "idempotent": true, "retry": { "attempts": 2, "backoffMs": 50, "backoffMaxMs": 200, "jitter": true } },
+        { "to": "profile", "timeoutMs": 800, "idempotent": true }
+      ]
+    },
+    "auth": { "calls": [] },
+    "profile": { "calls": [] }
+  }
+}

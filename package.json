@@ -1,0 +1,43 @@
+{
+  "name": "deadlineproof",
+  "version": "0.1.0",
+  "description": "重试/超时预算证明器：在最坏调度下算出最坏延迟与放大倍数，证明请求能否在截止时间内完成",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "deadlineproof": "bin/deadlineproof.mjs"
+  },
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "src",
+    "bin",
+    "README.md",
+    "ARCHITECTURE.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node examples/demo.mjs",
+    "check:readme": "node scripts/check-readme-commands.mjs",
+    "sync": "node scripts/check-rules-sync.mjs",
+    "mutate": "node scripts/mutate-sync.mjs",
+    "stress": "node scripts/stress.mjs"
+  },
+  "keywords": [
+    "retry",
+    "timeout",
+    "deadline",
+    "distributed-systems",
+    "sre",
+    "backoff",
+    "amplification",
+    "ci",
+    "zero-dependency"
+  ]
+}

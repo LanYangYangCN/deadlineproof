@@ -1,0 +1,8 @@
+{
+  "entry": "gateway",
+  "deadlineMs": 1000,
+  "nodes": {
+    "gateway": { "calls": [ { "to": "db", "timeoutMS": 300 } ] },
+    "db": { "calls": [] }
+  }
+}

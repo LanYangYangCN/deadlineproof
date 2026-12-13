@@ -1,0 +1,18 @@
+{
+  "name": "截止时间太紧，重试注定白做",
+  "entry": "gateway",
+  "deadlineMs": 500,
+  "nodes": {
+    "gateway": {
+      "calls": [
+        {
+          "to": "db",
+          "timeoutMs": 300,
+          "idempotent": true,
+          "retry": { "attempts": 3, "backoffMs": 50, "backoffMaxMs": 100, "jitter": false, "retryOn": ["timeout"] }
+        }
+      ]
+    },
+    "db": { "calls": [] }
+  }
+}

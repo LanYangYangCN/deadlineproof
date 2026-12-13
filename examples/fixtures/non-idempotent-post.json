@@ -1,0 +1,18 @@
+{
+  "name": "对 POST 重试，且重试条件含超时",
+  "entry": "gateway",
+  "deadlineMs": 5000,
+  "nodes": {
+    "gateway": {
+      "calls": [
+        {
+          "to": "payments",
+          "timeoutMs": 500,
+          "method": "POST",
+          "retry": { "attempts": 3, "backoffMs": 100, "backoffMaxMs": 1000, "jitter": true, "retryOn": ["timeout", "5xx"] }
+        }
+      ]
+    },
+    "payments": { "calls": [] }
+  }
+}
